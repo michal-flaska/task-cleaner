@@ -35,5 +35,7 @@
   </ItemGroup>
   <ItemGroup>
     <CopyFileToFolders Include="config.json" />
+    <CopyFileToFolders Include="README.md" />
+    <CopyFileToFolders Include="LICENSE" />
   </ItemGroup>
 </Project>
