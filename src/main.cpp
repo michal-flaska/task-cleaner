@@ -28,7 +28,13 @@ std::wstring GetExeDirectory() {
 
 bool IsRegisteredInStartup() {
 	HKEY hKey;
-	if (RegOpenKeyExW(HKEY_CURRENT_USER, STARTUP_KEY, 0, KEY_READ, &hKey) != ERROR_SUCCESS) {
+	DWORD disposition;
+	LONG result = RegCreateKeyExW(
+		HKEY_LOCAL_MACHINE, STARTUP_KEY, 0, NULL,
+		REG_OPTION_NON_VOLATILE, KEY_READ, NULL, &hKey, &disposition
+	);
+
+	if (result != ERROR_SUCCESS) {
 		return false;
 	}
 
@@ -43,12 +49,18 @@ void RegisterStartup() {
 	std::wstring exePath = GetExePath();
 
 	HKEY hKey;
-	if (RegOpenKeyExW(HKEY_CURRENT_USER, STARTUP_KEY, 0, KEY_WRITE, &hKey) != ERROR_SUCCESS) {
-		Logger::Error("Failed to open startup registry key");
+	DWORD disposition;
+	LONG result = RegCreateKeyExW(
+		HKEY_LOCAL_MACHINE, STARTUP_KEY, 0, NULL,
+		REG_OPTION_NON_VOLATILE, KEY_WRITE, NULL, &hKey, &disposition
+	);
+
+	if (result != ERROR_SUCCESS) {
+		Logger::Error("Failed to open/create startup registry key, error: " + std::to_string(result));
 		return;
 	}
 
-	LONG result = RegSetValueExW(
+	result = RegSetValueExW(
 		hKey, STARTUP_NAME, 0, REG_SZ,
 		(LPBYTE)exePath.c_str(),
 		(DWORD)(exePath.size() + 1) * sizeof(wchar_t)
@@ -59,7 +71,7 @@ void RegisterStartup() {
 		Logger::Info("Registered in startup: " + std::string(exePath.begin(), exePath.end()));
 	}
 	else {
-		Logger::Error("Failed to register in startup, error code: " + std::to_string(result));
+		Logger::Error("RegSetValueExW failed, error: " + std::to_string(result));
 	}
 }
 
