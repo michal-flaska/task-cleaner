@@ -4,6 +4,8 @@ A lightweight Windows utility that automatically monitors and terminates specifi
 
 > [!NOTE]
 > This tool is for legitimate system administration purposes. Use responsibly and only on your own systems. Terminating system processes can cause instability or data loss.
+>
+> Also please dont use the startup module for your malware projects.
 
 ## Features
 
@@ -12,17 +14,26 @@ A lightweight Windows utility that automatically monitors and terminates specifi
 - **Auto-Startup** - Registers itself to run on Windows startup automatically
 - **Minimal Resource Usage** - Efficient monitoring with low CPU and memory footprint
 - **Silent Operation** - Runs hidden in the background without interrupting your workflow
+- **File Logging** - Logs all activity to `task-cleaner.log` next to the executable for troubleshooting
 
-## Why Does Windows Show "Windows protected your PC"?
+## Why Does Windows Block This App?
 
-When you run Task Cleaner for the first time, Windows Defender SmartScreen may display a warning that says "Windows protected your PC". This happens because:
+### Smart App Control (SAC)
 
-1. **Unsigned Executable** - The application isn't signed with a code signing certificate (which costs money and requires verification)
-2. **Administrator Privileges** - Task Cleaner requires admin rights to terminate processes, which triggers security warnings
-3. **Startup Registration** - The app modifies the Windows Registry to auto-start, a behavior common in malware (though legitimate software uses it too)
-4. **Low Reputation** - New executables without an established download history are flagged as potentially unsafe
+If you're on Windows 11 with Smart App Control enabled, it will block the app entirely with no "Run anyway" option. SAC blocks all unsigned executables with no reputation - there's no way around it other than disabling it.
 
-**This is completely normal for independent software.** If you compiled it yourself from this source code, you know exactly what it does. To bypass the warning, click "More info" then "Run anyway".
+To disable: **Settings → Privacy & Security → Windows Security → App & browser control → Smart App Control → Off**
+
+### SmartScreen
+
+If SAC is off but you still get a "Windows protected your PC" warning, that's SmartScreen. This happens because:
+
+1. **Unsigned Executable** - The application isn't signed with a code signing certificate
+2. **Administrator Privileges** - Task Cleaner requires admin rights to terminate processes
+3. **Startup Registration** - The app modifies the Windows Registry to auto-start
+4. **Low Reputation** - New executables without an established download history are flagged
+
+To bypass: click **More info** then **Run anyway**.
 
 ## Configuration
 
@@ -39,7 +50,7 @@ Edit `config.json` to customize which processes to monitor:
 ```
 
 - **processes** - List of executable names to terminate (case-insensitive)
-- **check_interval_ms** - How often to scan for processes (in milliseconds)
+- **check_interval_ms** - How often to scan for processes (in milliseconds). Values below 100ms are clamped to 100ms automatically.
 
 ## Building from Source
 
@@ -71,6 +82,10 @@ Edit `config.json` to customize which processes to monitor:
 
 To stop the application, use Task Manager to end the `task-cleaner.exe` process.
 
+## Troubleshooting
+
+If something isn't working, check `task-cleaner.log` next to the executable. It logs every action the app takes - process kills, startup registration, and any errors. If the app isn't killing processes or isn't starting up, the answer will be in there.
+
 ## Technical Details
 
 - **Language**: C++20
@@ -82,7 +97,7 @@ To stop the application, use Task Manager to end the `task-cleaner.exe` process.
 
 1. Kill the process via Task Manager (`task-cleaner.exe`)
 2. Remove the registry entry:
-   - Open Registry Editor (regedit)
-   - Navigate to `HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run`
+   - Open Registry Editor (regedit) **as Administrator**
+   - Navigate to `HKEY_LOCAL_MACHINE\Software\Microsoft\Windows\CurrentVersion\Run`
    - Delete the `TaskCleaner` entry
-3. Delete the executable and config file
+3. Delete the executable, config file, and log file
