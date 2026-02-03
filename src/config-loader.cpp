@@ -14,6 +14,13 @@ Config ConfigLoader::Load(const std::string& filepath) {
 	json j;
 	file >> j;
 
+	if (!j.contains("processes") || !j["processes"].is_array()) {
+		throw std::runtime_error("Config missing 'processes' array");
+	}
+	if (!j.contains("check_interval_ms") || !j["check_interval_ms"].is_number_integer()) {
+		throw std::runtime_error("Config missing 'check_interval_ms'");
+	}
+
 	Config config;
 	config.processes = j["processes"].get<std::vector<std::string>>();
 	config.check_interval_ms = j["check_interval_ms"].get<int>();

@@ -5,11 +5,13 @@
 
 class ProcessMonitor {
 public:
-	ProcessMonitor(const std::vector<std::string>& process_names);
+	explicit ProcessMonitor(const std::vector<std::string>& process_names);
 	void ScanAndKill();
 
 private:
-	std::unordered_set<std::string> target_processes;
-	void KillProcess(unsigned long process_id, const std::string& name);
-	std::string ToLower(const std::string& str);
+	std::unordered_set<std::string> target_processes_;
+
+	void KillProcess(DWORD process_id, const std::string& name);
+
+	static std::string ToLower(const std::string& str);
 };
