@@ -21,7 +21,9 @@ private:
 
 		std::time_t now = std::time(nullptr);
 		char timebuf[32];
-		std::strftime(timebuf, sizeof(timebuf), "%Y-%m-%d %H:%M:%S", std::localtime(&now));
+		std::tm tm_buf;
+		localtime_s(&tm_buf, &now);
+		std::strftime(timebuf, sizeof(timebuf), "%Y-%m-%d %H:%M:%S", &tm_buf);
 
 		file_ << "[" << timebuf << "] [" << level << "] " << msg << "\n";
 		file_.flush();
