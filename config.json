@@ -1,7 +1,9 @@
 {
   "processes": [
     "calc.exe",
-    "CalculatorApp.exe"
+    "CalculatorApp.exe",
+    "WpcUapApp.exe",
+    "WpcMon.exe"
   ],
   "check_interval_ms": 1000
 }
